@@ -1,0 +1,51 @@
+import type { Board } from './model';
+
+const cat = (name: string, double: number, ...qa: [string, string][]) =>
+  ({ name, clues: qa.map(([q, a], i) => ({ q, a, dd: i === double })) });
+
+export const sample = (): Board => ({
+  id: 'sample', title: 'General knowledge',
+  rounds: [[
+    cat('World capitals', -1,
+      ['This city on the Seine is the capital of France', 'What is Paris?'],
+      ['The Colosseum stands in this capital', 'What is Rome?'],
+      ['Not Sydney or Melbourne, but this city is the capital of Australia', 'What is Canberra?'],
+      ['This capital of Kenya has a national park on its edge', 'What is Nairobi?'],
+      ['At about 3,600 metres, this Bolivian city is the highest seat of government in the world', 'What is La Paz?']),
+    cat('Space', 3,
+      ['It is the closest star to Earth', 'What is the Sun?'],
+      ['This planet is known as the Red Planet', 'What is Mars?'],
+      ['In 1969 he became the first person to walk on the Moon', 'Who is Neil Armstrong?'],
+      ['This moon of Saturn has a thick atmosphere and lakes of liquid methane', 'What is Titan?'],
+      ['Launched in 1977, this probe was the first to enter interstellar space', 'What is Voyager 1?']),
+    cat('In the kitchen', -1,
+      ['Guacamole is made mostly from this fruit', 'What is avocado?'],
+      ['Chickpeas and tahini are blended to make this dip', 'What is hummus?'],
+      ['The stigmas of a crocus give us this costly spice', 'What is saffron?'],
+      ['This Japanese soup base is usually made from kombu and bonito flakes', 'What is dashi?'],
+      ['Flour cooked in fat to thicken a sauce goes by this French name', 'What is a roux?']),
+    cat('Animals', -1,
+      ['It is the tallest living land animal', 'What is the giraffe?'],
+      ['This black and white bear eats almost only bamboo', 'What is the giant panda?'],
+      ['An octopus has this many hearts', 'What is three?'],
+      ['It is the only mammal capable of true powered flight', 'What is a bat?'],
+      ['The platypus and the echidna belong to this group of egg-laying mammals', 'What are monotremes?']),
+    cat('At the movies', -1,
+      ['This toy cowboy is the best friend of Buzz Lightyear', 'Who is Woody?'],
+      ['A shark terrorises Amity Island in this 1975 film', 'What is Jaws?'],
+      ['He directed Inception, Interstellar and Oppenheimer', 'Who is Christopher Nolan?'],
+      ['In 2020 this Korean film became the first not in English to win Best Picture', 'What is Parasite?'],
+      ['This 1927 film with Al Jolson helped end the silent era', 'What is The Jazz Singer?']),
+    cat('By the numbers', -1,
+      ['A hexagon has this many sides', 'What is six?'],
+      ['It is the only even prime number', 'What is two?'],
+      ['A standard piano has this many keys', 'What is 88?'],
+      ['This is the square root of 625', 'What is 25?'],
+      ['The Roman numeral D stands for this number', 'What is 500?']),
+  ]],
+  final: {
+    cat: 'Famous ships',
+    q: 'Charles Darwin spent almost five years aboard this ship, which shares its name with a dog breed',
+    a: 'What is HMS Beagle?',
+  },
+});

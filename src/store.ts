@@ -1,0 +1,18 @@
+// Everything is kept in this browser (localStorage).
+import { cleanBoard, type Board, type Game } from './model';
+import { sample } from './sample';
+
+const BOARDS = 'jn-boards', GAME = 'jn-game', NAMES = 'jn-names';
+const read = (k: string): any => { try { return JSON.parse(localStorage.getItem(k) ?? 'null'); } catch { return null; } };
+/** false when the browser refuses (storage full or blocked), so the UI can say so. */
+const write = (k: string, v: unknown): boolean => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+
+export function loadBoards(): Board[] {
+  const raw = read(BOARDS);
+  return Array.isArray(raw) ? raw.map(cleanBoard).filter(b => b !== null) : [sample()];
+}
+export const saveBoards = (b: Board[]) => write(BOARDS, b);
+export const loadGame = (): Game | null => { const g = read(GAME); return g?.board && Array.isArray(g.players) ? g : null; };
+export const saveGame = (g: Game | null) => write(GAME, g);
+export const loadNames = (): string[] => { const n = read(NAMES); return Array.isArray(n) && n.length ? n.map(String) : ['Team 1', 'Team 2']; };
+export const saveNames = (n: string[]) => write(NAMES, n);

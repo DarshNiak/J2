@@ -1,0 +1,12 @@
+{
+  "name": "Jeopardy Night",
+  "short_name": "Jeopardy",
+  "description": "Write your own quiz board and play it with friends.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070b2e",
+  "theme_color": "#070b2e",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
