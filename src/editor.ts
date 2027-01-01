@@ -1,6 +1,6 @@
 // Write the questions. Every keystroke is saved; inputs are never rebuilt while typing.
 import { confirmSheet, h } from './dom';
-import { clueCount, clueValue, emptyCategory, hasClue, MAX_CATS, money, type Board } from './model';
+import { clueCount, clueValue, emptyCategory, hasClue, MAX_CATS, money, STEPS, type Board } from './model';
 import { persist } from './state';
 
 export function editor(app: HTMLElement, b: Board) {
@@ -54,14 +54,18 @@ export function editor(app: HTMLElement, b: Board) {
     const cat = round[ci];
     chips = round.map((_, i) => h('button', { 'aria-pressed': String(i === ci), onclick: () => { ci = i; draw(); } }));
     const name = h('input', { value: cat.name, maxlength: 80, placeholder: 'For example: Family trips', oninput: () => { cat.name = name.value; save(); refresh(); } });
+    const step = h('select', { onchange: () => { b.step = Number(step.value); save(); draw(); } },
+      STEPS.map(s => h('option', { value: s }, `${money(s * (r + 1))} to ${money(s * (r + 1) * 5)}`)));
+    step.value = String(b.step);
     return [
       h('div', { class: 'chips', role: 'group', 'aria-label': 'Categories' }, chips,
         round.length < MAX_CATS && h('button', { class: 'add', onclick: () => { round.push(emptyCategory()); ci = round.length - 1; save(); draw(); } }, 'Add category')),
       h('label', { class: 'field' }, h('span', {}, 'Category name'), name),
+      h('label', { class: 'field' }, h('span', {}, 'Dollar values'), step),
       h('ol', { class: 'clues' }, cat.clues.map((c, i) => {
         const dd = h('input', { type: 'checkbox', checked: c.dd, onchange: () => { c.dd = dd.checked; save(); } });
         return h('li', {},
-          h('div', { class: 'head' }, h('span', { class: 'value' }, money(clueValue(r, i))), h('label', { class: 'check' }, dd, 'Daily Double')),
+          h('div', { class: 'head' }, h('span', { class: 'value' }, money(clueValue(b, r, i))), h('label', { class: 'check' }, dd, 'Daily Double')),
           area('Question', c.q, 600, 'What players see', v => { c.q = v; }),
           area('Answer', c.a, 300, 'Shown when you reveal it', v => { c.a = v; }));
       })),

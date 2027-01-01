@@ -8,6 +8,7 @@ and can be added to the home screen.
 ## Your questions
 - **Make a new game**, then fill in categories, questions and answers. Everything saves as you type.
 - Up to 6 categories of 5 questions, an optional second round at double value, and an optional final.
+- **Dollar values** can start at $1, $10, $100 or $200.
 - Games are kept in the browser you wrote them in. **More → Share link** puts the whole game in a link, to open on another
   device or send to a friend. **Save as file** makes a backup, **Open a file** brings it back.
 

@@ -16,7 +16,7 @@ body { margin: 0; color: var(--ink); font: 16px/1.45 system-ui, -apple-system, '
 h1, h2, p, ul, ol { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 h1, h2 { overflow-wrap: anywhere; }
-button, input, textarea { font: inherit; color: inherit; }
+button, input, textarea, select { font: inherit; color: inherit; }
 button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
@@ -38,7 +38,7 @@ button { cursor: pointer; }
 .hint { color: var(--soft); font-size: .95rem; }
 .minus { color: #ff9eaa !important; }
 
-input:not([type=checkbox]), textarea {
+input:not([type=checkbox]), textarea, select {
   width: 100%; min-height: 44px; padding: 10px 12px; font-size: 16px; border: 1px solid var(--line); border-radius: 6px; background: #0a103c;
 }
 textarea { resize: vertical; field-sizing: content; min-height: 68px; display: block; }

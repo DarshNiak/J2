@@ -4,7 +4,7 @@ const cat = (name: string, double: number, ...qa: [string, string][]) =>
   ({ name, clues: qa.map(([q, a], i) => ({ q, a, dd: i === double })) });
 
 export const sample = (): Board => ({
-  id: 'sample', title: 'General knowledge',
+  id: 'sample', title: 'General knowledge', step: 200,
   rounds: [[
     cat('World capitals', -1,
       ['This city on the Seine is the capital of France', 'What is Paris?'],

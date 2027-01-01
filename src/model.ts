@@ -3,7 +3,8 @@
 export interface Clue { q: string; a: string; dd: boolean }
 export interface Category { name: string; clues: Clue[] }
 export interface Final { cat: string; q: string; a: string }
-export interface Board { id: string; title: string; rounds: Category[][]; final: Final | null }
+/** `step` is the value of the first row; the rows go up by it. */
+export interface Board { id: string; title: string; step: number; rounds: Category[][]; final: Final | null }
 
 export interface Player { name: string; score: number }
 /** The clue on screen. Marks only count once it is closed, so a mis-tap can be changed. */
@@ -26,9 +27,10 @@ export interface Game {
 export const ROWS = 5, MAX_CATS = 6, MAX_PLAYERS = 6;
 export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 export const emptyCategory = (): Category => ({ name: '', clues: Array.from({ length: ROWS }, () => ({ q: '', a: '', dd: false })) });
-export const emptyBoard = (): Board => ({ id: newId(), title: '', rounds: [Array.from({ length: MAX_CATS }, emptyCategory)], final: null });
+export const emptyBoard = (): Board => ({ id: newId(), title: '', step: 200, rounds: [Array.from({ length: MAX_CATS }, emptyCategory)], final: null });
 
-export const clueValue = (round: number, row: number) => (round + 1) * 200 * (row + 1);
+export const STEPS = [1, 10, 100, 200];
+export const clueValue = (b: Board, round: number, row: number) => (round + 1) * b.step * (row + 1);
 export const money = (n: number) => (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('en-US');
 export const hasClue = (c: Clue) => c.q.trim() !== '';
 export const clueCount = (b: Board) => b.rounds.flat().flatMap(c => c.clues).filter(hasClue).length;
@@ -48,7 +50,7 @@ export function cleanBoard(x: any): Board | null {
   if (!rounds.length || rounds.some(r => !r.length)) return null;
   const f = x.final;
   return {
-    id: s(x.id, 40) || newId(), title: s(x.title, 80), rounds,
+    id: s(x.id, 40) || newId(), title: s(x.title, 80), step: STEPS.includes(x.step) ? x.step : 200, rounds,
     final: f && typeof f === 'object' ? { cat: s(f.cat, 80), q: s(f.q, 600), a: s(f.a, 300) } : null,
   };
 }
@@ -103,9 +105,9 @@ export function openClue(g: Game, cat: number, row: number) {
   g.active = { cat, row, stage: dd ? 'wager' : 'clue', player: dd ? g.control : null, wager: 0, marks: g.players.map(() => null) };
 }
 /** A Daily Double player may bet all they have, or the top value of the round if that is more. */
-export const maxWager = (g: Game, player: number) => Math.max(g.players[player].score, clueValue(g.round, ROWS - 1));
-export const MIN_WAGER = 5;
-export const stake = (g: Game) => (g.active!.player !== null ? g.active!.wager : clueValue(g.round, g.active!.row));
+export const maxWager = (g: Game, player: number) => Math.max(g.players[player].score, clueValue(g.board, g.round, ROWS - 1));
+export const minWager = (g: Game) => (g.board.step < 5 ? 1 : 5);
+export const stake = (g: Game) => (g.active!.player !== null ? g.active!.wager : clueValue(g.board, g.round, g.active!.row));
 
 export function mark(g: Game, player: number, right: boolean) {
   const m = g.active!.marks;

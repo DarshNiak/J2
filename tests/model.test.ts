@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { cleanBoard, closeClue, emptyBoard, finalists, finishFinal, isOpen, liveScore, mark, maxWager, newGame, nextRound, openClue, roundDone, setScore, undoClue } from '../src/model';
+import { cleanBoard, closeClue, emptyBoard, finalists, finishFinal, isOpen, liveScore, mark, maxWager, minWager, newGame, nextRound, openClue, roundDone, setScore, undoClue } from '../src/model';
 import { sample } from '../src/sample';
 import { decodeBoard, encodeBoard } from '../src/share';
 
@@ -87,4 +87,13 @@ it('junk is refused or repaired', () => {
   expect(cleanBoard(null)).toBeNull();
   expect(cleanBoard({ rounds: [] })).toBeNull();
   expect(cleanBoard({ rounds: [[{ name: 5, clues: 'x' }]] })!.rounds[0][0].clues.length).toBe(5);
+});
+it('values can start at $1, and older boards keep $200', () => {
+  const b = { ...sample(), step: 1 };
+  const g = newGame(b, ['A'], 0, false);
+  openClue(g, 0, 4); mark(g, 0, true); closeClue(g);
+  expect(g.players[0].score).toBe(5);
+  expect([minWager(g), maxWager(g, 0)]).toEqual([1, 5]);
+  const { step: _, ...old } = sample();
+  expect(cleanBoard(old)!.step).toBe(200);
 });

@@ -1,7 +1,7 @@
 // Choose the teams, then play: board → question → score, and the final.
 import { confirmSheet, h, sheet, toast } from './dom';
 import {
-  activeClue, closeClue, clueValue, finalists, finishFinal, hasClue, isOpen, liveScore, mark, MAX_PLAYERS, maxWager, MIN_WAGER,
+  activeClue, closeClue, clueValue, finalists, finishFinal, hasClue, isOpen, liveScore, mark, MAX_PLAYERS, maxWager, minWager,
   money, newGame, nextRound, openClue, roundDone, ROWS, setScore, stake, undoClue, upNext, type Board, type Game,
 } from './model';
 import { loadGame, loadNames, saveGame, saveNames } from './store';
@@ -114,7 +114,7 @@ export function play(app: HTMLElement) {
       h('main', { class: 'board', style: `--cats:${round.length}` }, round.map((c, ci) =>
         h('section', { class: 'cat' }, h('h2', {}, h('span', {}, c.name || `Category ${ci + 1}`)),
           Array.from({ length: ROWS }, (_, r) => isOpen(g, ci, r)
-            ? h('button', { class: 'cell', 'data-k': `c${ci}-${r}`, 'aria-label': `${c.name || `Category ${ci + 1}`}, ${money(clueValue(g.round, r))}`, onclick: () => go(() => openClue(g, ci, r)) }, money(clueValue(g.round, r)))
+            ? h('button', { class: 'cell', 'data-k': `c${ci}-${r}`, 'aria-label': `${c.name || `Category ${ci + 1}`}, ${money(clueValue(g.board, g.round, r))}`, onclick: () => go(() => openClue(g, ci, r)) }, money(clueValue(g.board, g.round, r)))
             : h('div', { class: 'cell gone' }))))),
       h('footer', {}, scores(), h('button', { class: done ? 'btn gold' : 'btn quiet', onclick: advance }, nextLabel)),
     ];
@@ -164,11 +164,11 @@ export function play(app: HTMLElement) {
   function doubleScreen() {
     const a = g.active!;
     const bet = h('input', { inputmode: 'numeric', autocomplete: 'off', placeholder: '0' });
-    const limit = () => `Bet between ${money(MIN_WAGER)} and ${money(maxWager(g, a.player!))}`;
+    const limit = () => `Bet between ${money(minWager(g))} and ${money(maxWager(g, a.player!))}`;
     return h('form', { class: 'panel', onsubmit: (e: Event) => {
       e.preventDefault();
       const n = Number(bet.value.replace(/[$,\s]/g, ''));
-      if (!Number.isInteger(n) || n < MIN_WAGER || n > maxWager(g, a.player!)) { toast(limit() + '.'); bet.focus(); return; }
+      if (!Number.isInteger(n) || n < minWager(g) || n > maxWager(g, a.player!)) { toast(limit() + '.'); bet.focus(); return; }
       go(() => { a.wager = n; a.stage = 'clue'; });
     } },
       h('h2', { class: 'shout' }, 'Daily Double'),

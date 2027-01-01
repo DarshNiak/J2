@@ -12,7 +12,11 @@ export function loadBoards(): Board[] {
   return Array.isArray(raw) ? raw.map(cleanBoard).filter(b => b !== null) : [sample()];
 }
 export const saveBoards = (b: Board[]) => write(BOARDS, b);
-export const loadGame = (): Game | null => { const g = read(GAME); return g?.board && Array.isArray(g.players) ? g : null; };
+export const loadGame = (): Game | null => { const g = read(GAME); 
+  if (!g?.board || !Array.isArray(g.players)) return null;
+  g.board.step ??= 200; // games begun before values could be chosen
+  return g;
+};
 export const saveGame = (g: Game | null) => write(GAME, g);
 export const loadNames = (): string[] => { const n = read(NAMES); return Array.isArray(n) && n.length ? n.map(String) : ['Team 1', 'Team 2']; };
 export const saveNames = (n: string[]) => write(NAMES, n);
