@@ -39,7 +39,8 @@ const sizes = {
       await p.goto(URL_); await shot('1-home');
 
       // write a game
-      await btn('Make a new game').click();
+      await btn('Make a new game').click(); await shot('1b-choose');
+      await btn('Write my own', false).click();
       await p.getByLabel('Game name').fill('Our <b>family</b> quiz');
       await p.getByLabel('Category name').fill('Pets');
       await p.getByLabel('Question').first().fill('Our first dog');
@@ -110,11 +111,27 @@ const sizes = {
       await btn('Save and go back').click();
       assert.deepEqual(await scores(), ['$900', '$0', '$0']);
 
+      // new game from the default questions: the sample, until another game is made the default
+      await p.getByRole('link', { name: 'Home' }).click();
+      await btn('Make a new game').click();
+      await btn('Use the default questions General knowledge, 30', false).click();
+      assert.equal(await p.getByLabel('Category name').inputValue(), 'World capitals');
+      await p.getByRole('link', { name: 'Done' }).click();
+      await btn('More for Our', false).click();
+      await btn('Use as default questions').click();
+      await p.getByText('1 question and a final. Default').waitFor();
+      await p.reload();
+      await btn('Make a new game').click();
+      await btn('Use the default questions Our', false).click();
+      assert.equal(await p.getByLabel('Question').first().inputValue(), 'Our first dog');
+      await p.getByRole('link', { name: 'Done' }).click();
+      await btn('Resume', false).or(p.getByRole('link', { name: 'Resume' })).click();
+
       // a shared link opens on another device
       if (name === 'desktop') {
         await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
         await p.getByRole('link', { name: 'Home' }).click();
-        await btn('More for Our', false).click();
+        await btn('More for Our', false).first().click();
         await btn('Share link').click();
         await p.getByText('Link copied').waitFor();
         const link = await p.evaluate(() => navigator.clipboard.readText());

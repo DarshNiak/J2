@@ -6,7 +6,9 @@ and can be added to the home screen.
 **Play:** https://darshniak.github.io/J2/
 
 ## Your questions
-- **Make a new game**, then fill in categories, questions and answers. Everything saves as you type.
+- **Make a new game** starts from the default questions or an empty board. **More → Use as default questions** makes any game
+  the default on that device.
+- Fill in categories, questions and answers. Everything saves as you type.
 - Up to 6 categories of 5 questions, an optional second round at double value, and an optional final.
 - **Dollar values** can start at $1, $10, $100 or $200.
 - Games are kept in the browser you wrote them in. **More → Share link** puts the whole game in a link, to open on another

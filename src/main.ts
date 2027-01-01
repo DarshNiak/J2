@@ -5,7 +5,8 @@ import { confirmSheet, h, sheet, toast } from './dom';
 import { cleanBoard, clueCount, emptyBoard, hasFinal, newId, type Board } from './model';
 import { decodeBoard, encodeBoard } from './share';
 import { boards, persist } from './state';
-import { loadGame } from './store';
+import { sample } from './sample';
+import { loadDefault, loadGame, saveDefault } from './store';
 import { editor } from './editor';
 import { play, setup } from './play';
 
@@ -66,6 +67,9 @@ function more(b: Board) {
   const item = (label: string, run: () => void, cls = '') => (close: () => void) =>
     h('button', { class: 'btn wide ' + cls, onclick: () => { close(); run(); } }, label);
   const items = [
+    b !== defaultBoard() && clueCount(b) > 0 && item('Use as default questions', () => {
+      toast(saveDefault(b.id) ? 'New games on this device can now start from these questions.' : 'This browser could not save that.'); home();
+    }),
     item('Share link', () => void share(b)),
     item('Make a copy', () => {
       boards.splice(boards.indexOf(b) + 1, 0, { ...structuredClone(b), id: newId(), title: `${b.title || 'Untitled game'} (copy)`.slice(0, 80) });
@@ -76,7 +80,23 @@ function more(b: Board) {
       boards.splice(boards.indexOf(b), 1); persist(); home();
     }), 'danger'),
   ];
-  sheet(b.title || 'Untitled game', close => [...items.map(i => i(close)), h('button', { class: 'btn wide quiet', onclick: close }, 'Close')]);
+  sheet(b.title || 'Untitled game', close => [...items.filter(i => i !== false).map(i => i(close)), h('button', { class: 'btn wide quiet', onclick: close }, 'Close')]);
+}
+
+const defaultBoard = () => boards.find(b => b.id === loadDefault()) ?? null;
+
+function make() {
+  const from = defaultBoard() ?? sample();
+  const begin = (b: Board) => { boards.unshift(b); persist(); location.hash = 'edit/' + b.id; };
+  const n = clueCount(from);
+  sheet('Make a new game', close => [
+    h('button', { class: 'btn gold choice', onclick: () => {
+      close(); begin({ ...structuredClone(from), id: newId(), title: `${from.title || 'Untitled game'} (copy)`.slice(0, 80) });
+    } }, 'Use the default questions', h('small', {}, `${from.title || 'Untitled game'}, ${n} question${n === 1 ? '' : 's'}. You can change them.`)),
+    h('button', { class: 'btn choice', onclick: () => { close(); begin(emptyBoard()); } },
+      'Write my own', h('small', {}, 'Start with an empty board.')),
+    h('button', { class: 'btn wide quiet', onclick: close }, 'Cancel'),
+  ]);
 }
 
 function home() {
@@ -100,7 +120,7 @@ function home() {
         const n = clueCount(b);
         return h('li', {},
           h('div', { class: 'about' }, h('h2', {}, b.title || 'Untitled game'),
-            h('p', {}, `${n} question${n === 1 ? '' : 's'}${hasFinal(b) ? ' and a final' : ''}`)),
+            h('p', {}, `${n} question${n === 1 ? '' : 's'}${hasFinal(b) ? ' and a final' : ''}${b === defaultBoard() ? '. Default' : ''}`)),
           h('div', { class: 'row' },
             h('button', { class: 'btn primary', disabled: !n, onclick: () => { location.hash = 'setup/' + b.id; } }, 'Play'),
             h('button', { class: 'btn', onclick: () => { location.hash = 'edit/' + b.id; } }, 'Edit'),
@@ -108,7 +128,7 @@ function home() {
       })),
       !boards.length && h('p', { class: 'hint' }, 'No games yet. Make one and add your own questions.'),
       h('div', { class: 'row' },
-        h('button', { class: 'btn gold', onclick: () => { const b = emptyBoard(); boards.unshift(b); persist(); location.hash = 'edit/' + b.id; } }, 'Make a new game'),
+        h('button', { class: 'btn gold', onclick: make }, 'Make a new game'),
         h('button', { class: 'btn', onclick: () => file.click() }, 'Open a file'), file),
       h('p', { class: 'hint' }, 'Games are saved in this browser only. Use More, then Share link, to move one to another device.')),
   );
